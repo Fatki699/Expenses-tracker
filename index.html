@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人支出記錄</title>
+    <style>
+        :root { --primary-color: #4a90e2; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 350px; }
+        h2 { color: #333; margin-top: 0; text-align: center; }
+        .input-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background-color: var(--primary-color); color: white; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: opacity 0.2s; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        #status { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>記帳小助手</h2>
+    
+    <div class="input-group">
+        <label>項目</label>
+        <input type="text" id="item" placeholder="例如：早餐、交通費">
+    </div>
+
+    <div class="input-group">
+        <label>金額</label>
+        <input type="number" id="amount" placeholder="0" inputmode="decimal">
+    </div>
+
+    <div class="input-group">
+        <label>類別</label>
+        <select id="category">
+            <option value="餐飲">餐飲</option>
+            <option value="交通">交通</option>
+            <option value="生活">生活</option>
+            <option value="娛樂">娛樂</option>
+            <option value="其他">其他</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>備註 (選填)</label>
+        <textarea id="note" rows="2"></textarea>
+    </div>
+
+    <button id="submitBtn">送出資料</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwJ3OGTthzyAI68b9ENkAxWyaC8t1qH-pFRg8B7VkkgAJaWesmqHxqeYRe9CHkSJ1n7ig/exec";
+
+    document.getElementById('submitBtn').addEventListener('click', async function() {
+        const item = document.getElementById('item');
+        const amount = document.getElementById('amount');
+        const category = document.getElementById('category');
+        const note = document.getElementById('note');
+        const status = document.getElementById('status');
+        const btn = this;
+
+        // 簡單驗證
+        if (!item.value || !amount.value) {
+            status.className = "error";
+            status.innerText = "⚠️ 請填寫項目與金額";
+            return;
+        }
+
+        const data = {
+            item: item.value,
+            amount: amount.value,
+            category: category.value,
+            note: note.value
+        };
+
+        // UI 狀態切換
+        btn.disabled = true;
+        status.className = "";
+        status.innerText = "⏳ 傳送中...";
+
+        try {
+            // 使用 no-cors 模式發送
+            await fetch(GAS_URL, {
+                method: "POST",
+                mode: "no-cors",
+                cache: "no-cache",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            // 顯示成功並清空表單
+            status.className = "success";
+            status.innerText = "✅ 已成功記錄！";
+            item.value = "";
+            amount.value = "";
+            note.value = "";
+
+        } catch (error) {
+            status.className = "error";
+            status.innerText = "❌ 發生錯誤，請稍後再試";
+            console.error(error);
+        } finally {
+            btn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
