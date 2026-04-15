@@ -3,59 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>個人支出記錄</title>
+    <title>我的支出記錄</title>
     <style>
-        :root { --primary-color: #4a90e2; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 350px; }
-        h2 { color: #333; margin-top: 0; text-align: center; }
-        .input-group { margin-bottom: 1rem; }
-        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
-        button { width: 100%; padding: 12px; background-color: var(--primary-color); color: white; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: opacity 0.2s; }
-        button:disabled { background-color: #ccc; cursor: not-allowed; }
-        #status { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
-        .success { color: #28a745; }
-        .error { color: #dc3545; }
+        :root { --primary-color: #007aff; }
+        body { font-family: -apple-system, system-ui, sans-serif; background-color: #f2f2f7; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding-top: 40px; }
+        .card { background: white; padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); width: 90%; max-width: 360px; }
+        h2 { text-align: center; color: #1c1c1e; margin-bottom: 24px; font-weight: 600; }
+        .group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-size: 14px; color: #8e8e93; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #d1d1d6; border-radius: 10px; box-sizing: border-box; font-size: 16px; -webkit-appearance: none; }
+        button { width: 100%; padding: 14px; background-color: var(--primary-color); color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        button:disabled { background-color: #c7c7cc; }
+        #status { text-align: center; margin-top: 16px; font-size: 14px; border-radius: 8px; padding: 10px; display: none; }
+        .success { background-color: #e5f9e7; color: #1e7e34; display: block !important; }
+        .error { background-color: #fff2f2; color: #dc3545; display: block !important; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>記帳小助手</h2>
+    <h2>記帳助手</h2>
     
-    <div class="input-group">
-        <label>項目</label>
-        <input type="text" id="item" placeholder="例如：早餐、交通費">
+    <div class="group">
+        <label>項目名稱</label>
+        <input type="text" id="item" placeholder="早餐、超市...">
     </div>
 
-    <div class="input-group">
-        <label>金額</label>
+    <div class="group">
+        <label>支出金額</label>
         <input type="number" id="amount" placeholder="0" inputmode="decimal">
     </div>
 
-    <div class="input-group">
+    <div class="group">
         <label>類別</label>
         <select id="category">
-            <option value="餐飲">餐飲</option>
-            <option value="交通">交通</option>
-            <option value="生活">生活</option>
-            <option value="娛樂">娛樂</option>
-            <option value="其他">其他</option>
+            <option value="餐飲">🍱 餐飲</option>
+            <option value="交通">🚗 交通</option>
+            <option value="生活">🏠 生活</option>
+            <option value="娛樂">🎮 娛樂</option>
+            <option value="其他">✨ 其他</option>
         </select>
     </div>
 
-    <div class="input-group">
+    <div class="group">
         <label>備註 (選填)</label>
-        <textarea id="note" rows="2"></textarea>
+        <textarea id="note" rows="2" placeholder="備註細節..."></textarea>
     </div>
 
-    <button id="submitBtn">送出資料</button>
+    <button id="submitBtn">提交記錄</button>
     <div id="status"></div>
 </div>
 
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbwJ3OGTthzyAI68b9ENkAxWyaC8t1qH-pFRg8B7VkkgAJaWesmqHxqeYRe9CHkSJ1n7ig/exec";
+    // 這裡是你的新 Web App URL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzMaQ47xuRJWipMKHcMdJz1GMLb3SL2eL12N8480jzAdrbLjN4JVauCH6khTmoDiTWcnQ/exec";
 
     document.getElementById('submitBtn').addEventListener('click', async function() {
         const item = document.getElementById('item');
@@ -65,10 +66,9 @@
         const status = document.getElementById('status');
         const btn = this;
 
-        // 簡單驗證
         if (!item.value || !amount.value) {
             status.className = "error";
-            status.innerText = "⚠️ 請填寫項目與金額";
+            status.innerText = "請填寫項目與金額";
             return;
         }
 
@@ -79,13 +79,12 @@
             note: note.value
         };
 
-        // UI 狀態切換
         btn.disabled = true;
         status.className = "";
-        status.innerText = "⏳ 傳送中...";
+        status.style.display = "block";
+        status.innerText = "傳送中...";
 
         try {
-            // 使用 no-cors 模式發送
             await fetch(GAS_URL, {
                 method: "POST",
                 mode: "no-cors",
@@ -94,19 +93,19 @@
                 body: JSON.stringify(data)
             });
 
-            // 顯示成功並清空表單
             status.className = "success";
-            status.innerText = "✅ 已成功記錄！";
+            status.innerText = "✅ 記錄成功！";
             item.value = "";
             amount.value = "";
             note.value = "";
 
         } catch (error) {
             status.className = "error";
-            status.innerText = "❌ 發生錯誤，請稍後再試";
-            console.error(error);
+            status.innerText = "❌ 發生錯誤，請檢查網路";
         } finally {
             btn.disabled = false;
+            // 3秒後隱藏提示
+            setTimeout(() => { status.style.display = "none"; }, 3000);
         }
     });
 </script>
